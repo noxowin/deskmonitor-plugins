@@ -1,5 +1,6 @@
 """Update the vendored Windows engine from KrisGFX's stable releases."""
 
+import argparse
 import hashlib
 import json
 import os
@@ -13,10 +14,9 @@ from urllib.request import Request, urlopen
 from zipfile import ZipFile
 
 
-UPSTREAM_HOST = "https://git.krisgfx.com"
-UPSTREAM_REPO = "krisgfx/Wireless-Device-Battery-Monitor"
-UPSTREAM = f"{UPSTREAM_HOST}/{UPSTREAM_REPO}"
-UPSTREAM_API = f"{UPSTREAM_HOST}/api/v1/repos/{UPSTREAM_REPO}"
+UPSTREAM_REPO = "krisgfx9/Wireless-Device-Battery-Monitor"
+UPSTREAM = f"https://github.com/{UPSTREAM_REPO}"
+UPSTREAM_API = f"https://api.github.com/repos/{UPSTREAM_REPO}"
 PLUGIN = Path(__file__).resolve().parents[1] / "extensions" / "peripheral-battery"
 VENDOR = PLUGIN / "vendor"
 MAX_ARCHIVE = 30 * 1024 * 1024
@@ -59,20 +59,24 @@ def download(url, path, expected_digest=None):
 
 def release_asset(release, name):
     url = f"{UPSTREAM}/releases/download/{release['tag_name']}/{name}"
-    if not any(asset["name"] == name and asset["browser_download_url"] == url for asset in release["assets"]):
-        raise ValueError(f"Missing upstream release asset: {name}")
-    return url
+    for asset in release["assets"]:
+        if asset["name"] == name and asset["browser_download_url"] == url and asset["state"] == "uploaded":
+            digest = asset.get("digest")
+            if digest is not None and not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+                raise ValueError(f"Invalid GitHub asset digest: {name}")
+            return url, digest.removeprefix("sha256:") if digest else None
+    raise ValueError(f"Missing upstream release asset: {name}")
 
 
 def tag_commit(tag):
-    with urlopen(request(f"{UPSTREAM_API}/tags/{tag}"), timeout=30) as response:
-        sha = json.load(response)["commit"]["sha"]
+    with urlopen(request(f"{UPSTREAM_API}/commits/{tag}", github=True), timeout=30) as response:
+        sha = json.load(response)["sha"]
     if not re.fullmatch(r"[0-9a-f]{40}", sha):
         raise ValueError(f"Invalid source commit: {sha}")
     return sha
 
 
-def headset_source(current, source, headset, stage):
+def headset_source(current, release, source, headset, stage):
     (installer,) = [entry for entry in source.namelist() if entry.endswith("/installer/build-installer.ps1")]
     script = source.read(installer).decode("utf-8-sig")
     (version,) = re.findall(r'^\$hscVersion\s*=\s*"([0-9]+\.[0-9]+\.[0-9]+)"', script, re.M)
@@ -81,6 +85,12 @@ def headset_source(current, source, headset, stage):
         raise ValueError("HeadsetControl executable does not match the pin in BatteryHub source")
 
     name = f"headsetcontrol-{version}.tar.gz"
+    if any(asset["name"] == name for asset in release["assets"]):
+        url, source_digest = release_asset(release, name)
+        if source_digest is None:
+            raise ValueError(f"GitHub did not provide a checksum for {name}")
+        return download(url, stage / name, source_digest)
+
     previous = current["headsetSource"]
     if name == previous["name"] and digest == current["headset"]["sha256"]:
         shutil.copyfile(VENDOR / name, stage / name)
@@ -112,17 +122,24 @@ def update_vendor(current, release, stage):
     tag = release["tag_name"]
     portable_name = f"BatteryHub-{tag[1:]}-portable.zip"
     source_name = f"BatteryHub-{tag[1:]}-source.zip"
-    with urlopen(request(release_asset(release, "SHA256SUMS.txt")), timeout=30) as response:
-        checksums = response.read(16385).decode("utf-8-sig")
+    checksums_url, checksums_digest = release_asset(release, "SHA256SUMS.txt")
+    with urlopen(request(checksums_url), timeout=30) as response:
+        checksums = response.read(16385)
     if len(checksums) > 16384:
         raise ValueError("Unexpectedly large upstream SHA256SUMS.txt")
-    (digest,) = re.findall(rf"^([0-9a-f]{{64}})[ \t]+\*?{re.escape(portable_name)}\r?$", checksums, re.M)
+    if checksums_digest and hashlib.sha256(checksums).hexdigest() != checksums_digest:
+        raise ValueError("GitHub asset checksum mismatch: SHA256SUMS.txt")
+    (digest,) = re.findall(rf"^([0-9a-f]{{64}})[ \t]+\*?{re.escape(portable_name)}\r?$",
+                           checksums.decode("utf-8-sig"), re.M)
+    portable_url, portable_digest = release_asset(release, portable_name)
+    if portable_digest and portable_digest != digest:
+        raise ValueError(f"GitHub and upstream checksums differ: {portable_name}")
     commit = tag_commit(tag)
     bundle = {
         "tag": tag,
         "commit": commit,
-        "portable": download(release_asset(release, portable_name), stage / portable_name, digest),
-        "source": download(f"{UPSTREAM}/archive/{commit}.zip", stage / source_name),
+        "portable": download(portable_url, stage / portable_name, digest),
+        "source": download(f"https://codeload.github.com/{UPSTREAM_REPO}/zip/{commit}", stage / source_name),
     }
     with ZipFile(stage / portable_name) as archive:
         if not {"LICENSE.txt", "THIRD_PARTY_NOTICES.txt"}.issubset(archive.namelist()):
@@ -132,7 +149,7 @@ def update_vendor(current, release, stage):
     with ZipFile(stage / source_name) as source:
         if not any(name.endswith("/LICENSE") for name in source.namelist()):
             raise ValueError("Upstream source ZIP is missing LICENSE")
-        bundle["headsetSource"] = headset_source(current, source, bundle["headset"], stage)
+        bundle["headsetSource"] = headset_source(current, release, source, bundle["headset"], stage)
     with tarfile.open(stage / bundle["headsetSource"]["name"], "r:gz") as source:
         if not any(member.isfile() and Path(member.name).name.lower() in ("license", "license.md", "license.txt")
                    for member in source):
@@ -152,10 +169,15 @@ def update_vendor(current, release, stage):
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\r\n")
 
 
-def sync():
+def sync(tag=None):
     current = json.loads((VENDOR / "upstream.json").read_bytes())
-    with urlopen(request(f"{UPSTREAM_API}/releases/latest"), timeout=30) as response:
+    if tag and version_tuple(tag) < version_tuple(current["tag"]):
+        raise ValueError(f"Cannot sync {tag} over the newer bundled release {current['tag']}")
+    endpoint = f"tags/{tag}" if tag else "latest"
+    with urlopen(request(f"{UPSTREAM_API}/releases/{endpoint}", github=True), timeout=30) as response:
         release = json.load(response)
+    if tag and (release["tag_name"] != tag or release["draft"] or release["prerelease"]):
+        raise ValueError(f"Not a stable upstream release: {tag}")
     updated = (
         not release["draft"] and not release["prerelease"]
         and version_tuple(release["tag_name"]) > version_tuple(current["tag"])
@@ -183,4 +205,7 @@ def sync():
 
 
 if __name__ == "__main__":
-    sync()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tag", default=os.environ.get("BATTERYHUB_TAG") or None,
+                        help="Sync a specific stable upstream tag instead of the latest release.")
+    sync(parser.parse_args().tag)

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.Serialization;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -12,33 +13,45 @@ namespace PeripheralBatteryPlugin
 {
     internal sealed class PeripheralBatteryReading
     {
-        public PeripheralBatteryReading(string name, string connection, int? percent, string status, string id)
+        public PeripheralBatteryReading(string name, string connection, int? percent, string status, string id,
+            string kind = null, bool charging = false, bool stale = false)
         {
             Name = name;
             Connection = connection;
             Percent = percent;
             Status = status;
             Id = id;
+            Kind = kind;
+            Charging = charging;
+            Stale = stale;
         }
         public string Name { get; }
         public string Connection { get; }
         public int? Percent { get; }
         public string Status { get; }
         public string Id { get; }
+        public string Kind { get; }
+        public bool Charging { get; }
+        public bool Stale { get; }
 
         public Reading ToReading()
         {
             string label = Name.ToLowerInvariant();
-            string icon = Regex.IsMatch(label, "headphone|headset|earbud|airpods|freebuds|galaxy buds|耳机|耳麦") ? "headphones"
+            string icon = Kind switch
+            {
+                "headset" => "headphones", "keyboard" => "keyboard", "mouse" => "mouse", "gamepad" => "gamepad",
+                _ => Regex.IsMatch(label, "headphone|headset|earbud|airpods|freebuds|galaxy buds|耳机|耳麦") ? "headphones"
                 : Regex.IsMatch(label, "keyboard|keychron|键盘") ? "keyboard"
                 : Regex.IsMatch(label, "mouse|鼠标") ? "mouse"
                 : Regex.IsMatch(label, "controller|dualshock|dualsense|gamepad|game.?sir|xbox|手柄")
-                    || Connection.StartsWith("Xbox Wireless", StringComparison.OrdinalIgnoreCase) ? "gamepad" : "battery";
+                    || Connection.StartsWith("Xbox Wireless", StringComparison.OrdinalIgnoreCase) ? "gamepad" : "battery",
+            };
             return new Reading
             {
                 Id = Id,
                 Label = Name,
                 Icon = icon,
+                Battery = new BatteryReading { Percent = Percent, Charging = Charging, Stale = Stale },
                 Value = Percent.HasValue ? $"{Percent}%" : Status,
                 Detail = Percent.HasValue && !string.IsNullOrEmpty(Status) ? $"{Connection} · {Status}" : Connection,
                 ShowOnTaskbar = Percent.HasValue || Status == "低" || Status == "极低" || Status == "中"
@@ -51,12 +64,7 @@ namespace PeripheralBatteryPlugin
     {
         internal static readonly string DataDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DeskMonitor", "peripheral-battery");
-        private const string EmptyList = "No devices with battery info found.";
         private const int MaxOutputBytes = 64 * 1024;
-        private static readonly Regex DeviceLine = new Regex(
-            @"^(.+?)  \[(.*?)\]  (?:\{[^}]+\}  )?(.*?)   \((.+)\)$",
-            RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
-        private static readonly Regex PercentPrefix = new Regex(@"^(100|[0-9]{1,2})%(?:$|[ ,])");
 
         private static int Main(string[] args)
         {
@@ -104,7 +112,7 @@ namespace PeripheralBatteryPlugin
             using (var process = Process.Start(new ProcessStartInfo
             {
                 FileName = path,
-                Arguments = "--list",
+                Arguments = "--json",
                 WorkingDirectory = Path.GetDirectoryName(path),
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
@@ -144,36 +152,43 @@ namespace PeripheralBatteryPlugin
 
         internal static PeripheralBatteryReading[] Parse(string text)
         {
-            var readings = new List<PeripheralBatteryReading>();
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            bool reportedEmpty = false;
-            using (var reader = new StringReader(text))
-                for (string line; (line = reader.ReadLine()) != null;)
-                {
-                    if (line == EmptyList) reportedEmpty = true;
-                    if (line.Length > 2048) continue;
-                    Match fields = DeviceLine.Match(line);
-                    if (!fields.Success || !seen.Add(fields.Groups[4].Value)) continue;
-                    string value = fields.Groups[3].Value.Trim();
-                    Match percent = PercentPrefix.Match(value);
-                    int? level = percent.Success ? (int?)int.Parse(percent.Groups[1].Value) : null;
-                    string status = level.HasValue ? value.Substring(percent.Length).TrimStart(' ', ',') : value;
-                    readings.Add(new PeripheralBatteryReading(fields.Groups[1].Value.Trim(),
-                        fields.Groups[2].Value.Replace("Bluetooth", "蓝牙"), level, TranslateStatus(status), fields.Groups[4].Value));
-                }
-            return readings.Count > 0 || reportedEmpty ? readings.ToArray() : null;
+            using (var stream = new MemoryStream(Encoding.UTF8.GetBytes(text)))
+                return Protocol.Read<UpstreamDevice[]>(stream)?
+                    .Where(device => device != null && !string.IsNullOrWhiteSpace(device.Key) && !string.IsNullOrWhiteSpace(device.Name))
+                    .GroupBy(device => device.Key, StringComparer.OrdinalIgnoreCase)
+                    .Select(group => group.First().ToReading()).ToArray();
         }
 
-        private static string TranslateStatus(string status)
+        [DataContract]
+        private sealed class UpstreamDevice
         {
-            var keyword = Regex.Match(status, @"^(off / not connected|asleep|unknown|Empty|Critical|Low|Medium|Good|High|Full)(?=$|[ ,])");
-            string translated = keyword.Value switch
+            [DataMember(Name = "key", IsRequired = true)] public string Key { get; set; }
+            [DataMember(Name = "name", IsRequired = true)] public string Name { get; set; }
+            [DataMember(Name = "via")] public string Via { get; set; }
+            [DataMember(Name = "kind")] public string Kind { get; set; }
+            [DataMember(Name = "percent", IsRequired = true)] public int Percent { get; set; }
+            [DataMember(Name = "level")] public string Level { get; set; }
+            [DataMember(Name = "detail")] public string Detail { get; set; }
+            [DataMember(Name = "charging")] public bool Charging { get; set; }
+            [DataMember(Name = "asleep")] public bool Asleep { get; set; }
+            [DataMember(Name = "connected", IsRequired = true)] public bool Connected { get; set; }
+            [DataMember(Name = "millivolts")] public int Millivolts { get; set; }
+
+            public PeripheralBatteryReading ToReading()
             {
-                "off / not connected" => "未连接", "asleep" => "休眠", "unknown" => "未知",
-                "Empty" => "已耗尽", "Critical" => "极低", "Low" => "低", "Medium" => "中",
-                "Good" => "良好", "High" => "高", "Full" => "满电", _ => keyword.Value,
-            };
-            return (translated + status.Substring(keyword.Length)).Replace("charging", "充电中");
+                int? percent = Connected && !Asleep && Percent >= 0 && Percent <= 100 ? Percent : (int?)null;
+                string level = Level switch
+                {
+                    "Empty" => "已耗尽", "Critical" => "极低", "Low" => "低", "Medium" => "中", "Good" => "良好",
+                    "High" => "高", "Full" => "满电", _ => string.IsNullOrEmpty(Level) ? "未知" : Level,
+                };
+                string status = !Connected ? "未连接" : Asleep ? "休眠" : percent.HasValue
+                    ? string.Join(" · ", new[] { Charging ? (percent == 100 ? "已充满" : "充电中") : "",
+                        Detail, Millivolts > 0 ? $"{Millivolts} mV" : "" }.Where(value => !string.IsNullOrEmpty(value)))
+                    : level;
+                return new PeripheralBatteryReading(Name.Trim(), (Via ?? "").Replace("Bluetooth", "蓝牙"), percent,
+                    status, Key, Kind, Charging, !Connected || Asleep);
+            }
         }
     }
 }

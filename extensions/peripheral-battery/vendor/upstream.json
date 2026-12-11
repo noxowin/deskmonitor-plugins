@@ -1,17 +1,17 @@
 {
-  "tag": "v1.1.2",
-  "commit": "64a5900096d4130134722afce617d18c031c7124",
+  "tag": "v1.1.4",
+  "commit": "97d5c1c6fb33de7e8a45747e2cde796eedc18e7a",
   "portable": {
-    "name": "BatteryHub-1.1.2-portable.zip",
-    "sha256": "d86d41aef9139fc565f318fa42b97748eddd5b494d038dda3dc550037638715c"
+    "name": "BatteryHub-1.1.4-portable.zip",
+    "sha256": "79bf48add45651fe11eaa38f097aeba5cfe369388b57779682641bfccd3e460c"
   },
   "source": {
-    "name": "BatteryHub-1.1.2-source.zip",
-    "sha256": "11beecc662cf9360c18888e96ae9e775d18f9a0d64be81890859e56917adb204"
+    "name": "BatteryHub-1.1.4-source.zip",
+    "sha256": "836d63a1934eeae9913b43b355005178565172ed8f3fa1170782496b3d7c4637"
   },
   "engine": {
     "name": "BatteryHub.exe",
-    "sha256": "3cabfadd28b3b39f2c779f5dc843670d17b78a28ae734d6198c9aef29ddd4982"
+    "sha256": "78f0855b222bfc0732f78d28d1cefc9a8fbb9bf7efcbdf3be52558a00f7000a2"
   },
   "headset": {
     "name": "headsetcontrol.exe",

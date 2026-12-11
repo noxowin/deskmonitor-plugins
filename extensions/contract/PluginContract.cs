@@ -26,6 +26,15 @@ namespace MonitorPlugin
         [DataMember(Name = "detail")] public string Detail { get; set; }
         [DataMember(Name = "icon")] public string Icon { get; set; }
         [DataMember(Name = "showOnTaskbar", EmitDefaultValue = false)] public bool? ShowOnTaskbar { get; set; }
+        [DataMember(Name = "battery", EmitDefaultValue = false)] public BatteryReading Battery { get; set; }
+    }
+
+    [DataContract]
+    public sealed class BatteryReading
+    {
+        [DataMember(Name = "percent", EmitDefaultValue = false)] public int? Percent { get; set; }
+        [DataMember(Name = "charging", EmitDefaultValue = false)] public bool Charging { get; set; }
+        [DataMember(Name = "stale", EmitDefaultValue = false)] public bool Stale { get; set; }
     }
 
     [DataContract]

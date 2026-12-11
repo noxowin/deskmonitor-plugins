@@ -49,6 +49,7 @@
 - 可选 `id` 使用户能够在详情页控制该条读数的任务栏可见性。ID 在同一个插件内应当唯一，最长 240 字符，匹配时忽略大小写。对同一设备的 ID 应在多轮采集间保持稳定。
 - `icon` 支持 `battery`、`keyboard`、`mouse`、`headphones`、`gamepad`、`time`、`power`。其他值使用通用图标。
 - `showOnTaskbar` 默认启用，设为 `false` 可仅在详情页显示该条。用户的可见性偏好作用于允许显示在任务栏且有 ID 的条目。
+- 可选 `battery` 对象包含 `percent`（0–100，未知时省略）、`charging` 和 `stale`（布尔值，默认 `false`）。官方外设电量插件用它标记真实采样与缓存读数。早期宿主会忽略此对象。
 - 暂无数据时返回 `{"readings":[],"message":"暂无数据"}`。宿主在管理界面显示消息，有可见数据时才分配该插件的任务栏空间。
 
 三个示例均位于 `extensions/`。C# 示例共用 `extensions/contract/PluginContract.cs`。

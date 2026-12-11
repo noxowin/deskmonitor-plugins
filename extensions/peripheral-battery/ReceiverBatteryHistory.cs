@@ -12,7 +12,7 @@ namespace PeripheralBatteryPlugin
     internal static class ReceiverBatteryHistory
     {
         // Wireless Battery's resident app allows Kysona devices to go silent for 30 min.
-        // Its one-shot --list command provides no history, so the plugin keeps it between polls.
+        // One-shot collection provides no history, so the plugin keeps the last read between polls.
         private static readonly TimeSpan GracePeriod = TimeSpan.FromMinutes(30);
         private const string Receiver = "2.4 GHz receiver";
         private const int MaxEntries = 64;
@@ -50,7 +50,7 @@ namespace PeripheralBatteryPlugin
                 var reading = readings[i];
                 if (reading.Connection != Receiver || !ReceiverId.IsMatch(reading.Id)) continue;
                 indices[reading.Id] = i;
-                if (reading.Percent.HasValue)
+                if (reading.Percent.HasValue && !reading.Stale)
                     retained[reading.Id] = new Entry { Id = reading.Id, Name = reading.Name, Percent = reading.Percent.Value, MeasuredUtc = now };
             }
 
@@ -69,7 +69,7 @@ namespace PeripheralBatteryPlugin
                 if (!isUsbReceiverPresent($@"USB\VID_{match.Groups[1].Value}&PID_{match.Groups[2].Value}")) continue;
 
                 var stale = new PeripheralBatteryReading(entry.Name, Receiver, entry.Percent,
-                    $"上次读数 · {entry.MeasuredUtc.ToLocalTime():HH:mm}", entry.Id);
+                    $"上次读数 · {entry.MeasuredUtc.ToLocalTime():HH:mm}", entry.Id, "mouse", stale: true);
                 if (listed) readings[index] = stale;
                 else readings.Add(stale);
                 retained[entry.Id] = entry;

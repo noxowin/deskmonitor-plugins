@@ -27,6 +27,6 @@ dotnet build extensions/peripheral-battery/plugin.csproj -c Release
 
 插件版本以各自的 `manifest.json` 为准。插件独立发布时使用 `<插件名>-v<版本>` 标签，例如 `peripheral-battery-v0.2.1`。同一插件的清单 ID 应在升级时保持稳定。
 
-[外设电量发布工作流](https://github.com/noxowin/deskmonitor-plugins/actions/workflows/peripheral-battery.yml) 每天检查 BatteryHub 作者站点的正式发布，也支持手动触发。发现新版本时会校验便携包、打包对应源码，并在 Windows 验证插件采集和源码导出后提交更新、发布 `.plugin`。
+[外设电量发布工作流](https://github.com/noxowin/deskmonitor-plugins/actions/workflows/peripheral-battery.yml) 每天检查 [BatteryHub 原作者的 GitHub 正式发布](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor/releases)，也支持手动触发。发现新版本时会校验便携包、打包对应源码，并在 Windows 验证插件采集和源码导出后提交更新、发布 `.plugin`。
 
 本仓库以 [DeskMonitor v0.3.0 的插件源码](https://github.com/noxowin/deskmonitor/tree/v0.3.0/extensions) 为起点。插件代码见 [Apache-2.0 许可证](LICENSE)。外设电量插件随包的 BatteryHub 和 HeadsetControl 源码、许可与校验信息见[第三方组件说明](extensions/peripheral-battery/vendor/README.md)。
