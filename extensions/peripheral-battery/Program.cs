@@ -96,6 +96,11 @@ namespace PeripheralBatteryPlugin
             }
             catch (System.ComponentModel.Win32Exception) { }
 
+            // Both collectors may report a receiver. Use the same stable identity for
+            // history and the host's independently configurable display items.
+            devices = devices.Where(device => !string.IsNullOrWhiteSpace(device.Id))
+                .GroupBy(device => device.Id, StringComparer.OrdinalIgnoreCase)
+                .Select(group => group.First()).ToList();
             ReceiverBatteryHistory.Apply(devices, DataDirectory);
             if (devices.Count == 0 && message == null) message = "暂无可读取电量的外设。";
             Protocol.Write(Console.OpenStandardOutput(), new Report

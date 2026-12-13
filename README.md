@@ -10,7 +10,9 @@
 | [电脑电源](extensions/device-power) | 显示本机电池电量、充电状态和系统提供的剩余续航 | [0.1.0](https://github.com/noxowin/deskmonitor/releases/download/v0.3.0/device-power.plugin) |
 | [今日进度](extensions/day-progress) | 显示今天已经过去的比例和距离午夜的时间 | [0.1.0](https://github.com/noxowin/deskmonitor/releases/download/v0.3.0/day-progress.plugin) |
 
-在 DeskMonitor 的 **设置 → 插件 → 导入插件** 选择下载的 `.plugin`，也可放到 `DeskMonitor.exe` 同目录的 `plugins/`。电脑电源和今日进度的下载来自 DeskMonitor 首发版本。
+在 DeskMonitor 的 **设置 → 模块 → 官方仓库** 安装或更新插件。也可在模块页点击 **导入插件** 选择下载的 `.plugin`，或将文件放到 `DeskMonitor.exe` 同目录的 `plugins/`。电脑电源和今日进度的下载来自 DeskMonitor 首发版本。
+
+**外设电量 v0.3.2 需要 [DeskMonitor v0.5.0](https://github.com/noxowin/deskmonitor/releases/tag/v0.5.0) 或更高版本。** 升级后，在「外观 → 状态栏」拖动鼠标、键盘等设备分别排序。相邻的两个半行设备可以共用一列。暂未升级宿主时请保留 [v0.3.1](https://github.com/noxowin/deskmonitor-plugins/releases/tag/peripheral-battery-v0.3.1)。
 
 ## 构建
 
