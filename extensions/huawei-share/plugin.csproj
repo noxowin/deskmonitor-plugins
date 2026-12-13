@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>HuaweiSharePlugin</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <OutputType>WinExe</OutputType>
+    <StartupObject>HuaweiSharePlugin.Program</StartupObject>
+    <FodyGenerateXsd>false</FodyGenerateXsd>
+    <ApplicationIcon>radio.ico</ApplicationIcon>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Windows.Forms" />
+    <EmbeddedResource Include="vendor\huawei-share-runtime.zip" LogicalName="DeskMonitor.HuaweiShare.Runtime.zip" />
+    <EmbeddedResource Include="radio.svg" LogicalName="DeskMonitor.HuaweiShare.Radio.svg" />
+    <EmbeddedResource Include="THIRD-PARTY-NOTICES.md;licenses\*.txt"
+                      LogicalName="DeskMonitor.HuaweiShare.Notices.%(Filename)%(Extension)" />
+    <PackageReference Include="iNKORE.UI.WPF" Version="1.2.8" />
+    <PackageReference Include="iNKORE.UI.WPF.Modern" Version="0.10.2.1" />
+    <PackageReference Include="Fody" Version="6.8.0" PrivateAssets="all" />
+    <PackageReference Include="Costura.Fody" Version="5.7.0" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
