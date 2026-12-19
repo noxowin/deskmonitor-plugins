@@ -4,9 +4,9 @@
 
 ## 安装与使用
 
-从 0.1.11 起，插件声明支持文件右键分享。在支持该功能的 DeskMonitor 中展开华为分享，开启「文件右键分享」，即可从资源管理器选择文件，在面板中选择设备并确认发送。插件也会在相应操作可用时提供设备发现和打开接收文件夹的菜单项。
+下载 [v0.1.11 预览版](https://github.com/noxowin/deskmonitor-plugins/releases/tag/huawei-share-v0.1.11-preview.1)，在 [DeskMonitor v0.5.1-preview.3](https://github.com/noxowin/deskmonitor/releases/tag/v0.5.1-preview.3) 的 **设置 → 模块** 中导入。从 0.1.11 起，插件声明支持文件右键分享。在支持该功能的 DeskMonitor 中展开华为分享，开启「文件右键分享」，即可从资源管理器选择文件，在面板中选择设备并确认发送。插件也会在相应操作可用时提供设备发现和打开接收文件夹的菜单项。
 
-建议使用 [DeskMonitor v0.5.0](https://github.com/noxowin/deskmonitor/releases/tag/v0.5.0) 或更新版本。打开 **设置 → 模块 → 官方仓库**，选择 `huawei-share`，或下载 [huawei-share.plugin](https://github.com/noxowin/deskmonitor-plugins/releases/download/huawei-share-v0.1.10/huawei-share.plugin)，在模块页点击 **导入插件**。安装后显示为「华为分享」。传输组件已内置，首次开始发现时解压到当前用户的 DeskMonitor 缓存目录，无需单独安装 Python。
+如需使用正式版，建议使用 [DeskMonitor v0.5.0](https://github.com/noxowin/deskmonitor/releases/tag/v0.5.0) 或更新版本。打开 **设置 → 模块 → 官方仓库**，选择 `huawei-share`，或下载 [huawei-share.plugin](https://github.com/noxowin/deskmonitor-plugins/releases/download/huawei-share-v0.1.10/huawei-share.plugin)，在模块页点击 **导入插件**。安装后显示为「华为分享」。传输组件已内置，首次开始发现时解压到当前用户的 DeskMonitor 缓存目录，无需单独安装 Python。
 
 1. 电脑和手机接入同一可信局域网，在手机上开启华为分享。若找不到手机，可临时打开「所有人可见」，传输后恢复原设置。
 2. 点击任务栏图标发现附近设备。右上角的方格和信号图标切换设备头像和雷达。选好接收设备和文件后点 **发送**，由对方确认。打开 **设置** 可选择本机网络、接收位置，或停止发现。

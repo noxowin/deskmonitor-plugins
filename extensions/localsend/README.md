@@ -1,6 +1,6 @@
 # LocalSend（DeskMonitor 插件）
 
-从 0.2.1 起，插件声明支持文件右键分享。在支持该功能的 DeskMonitor 中展开 LocalSend，开启「文件右键分享」，即可从资源管理器选择文件，在面板中选择设备并确认发送。插件也会在相应操作可用时提供设备发现和打开接收文件夹的菜单项。
+下载 [v0.2.1 预览版](https://github.com/noxowin/deskmonitor-plugins/releases/tag/localsend-v0.2.1-preview.1)，在 [DeskMonitor v0.5.1-preview.3](https://github.com/noxowin/deskmonitor/releases/tag/v0.5.1-preview.3) 的 **设置 → 模块** 中导入。从 0.2.1 起，插件声明支持文件右键分享。在支持该功能的 DeskMonitor 中展开 LocalSend，开启「文件右键分享」，即可从资源管理器选择文件，在面板中选择设备并确认发送。插件也会在相应操作可用时提供设备发现和打开接收文件夹的菜单项。
 
 可在 DeskMonitor 的设备面板里发现同一 IPv4 局域网内的 LocalSend 客户端，选定设备后收发多个文件。对方确认前只发送文件名、类型和大小等必要信息，不发送实际文件。接收始终需要手动同意；未完成或校验失败的文件不保留，同名文件不会覆盖。默认保存到 `Downloads\LocalSend`，可在插件设置修改。
 

@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Version>0.2.1</Version>
     <RootNamespace>LocalSendPlugin</RootNamespace>
     <UseWPF>true</UseWPF>
     <OutputType>WinExe</OutputType>

@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
+    <Version>0.1.11</Version>
     <RootNamespace>HuaweiSharePlugin</RootNamespace>
     <UseWPF>true</UseWPF>
     <OutputType>WinExe</OutputType>

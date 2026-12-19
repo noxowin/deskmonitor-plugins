@@ -7,8 +7,8 @@
 | 插件 | 功能 | 下载 |
 | --- | --- | --- |
 | [外设电量](extensions/peripheral-battery) | 显示蓝牙和受支持的 2.4 GHz 外设电量，内置 BatteryHub 采集引擎 | [最新发布](https://github.com/noxowin/deskmonitor-plugins/releases?q=peripheral-battery) |
-| [华为分享](extensions/huawei-share) | Windows x64 与支持华为分享的手机在局域网内互传文件，显示进度和速率 | [v0.1.10](https://github.com/noxowin/deskmonitor-plugins/releases/tag/huawei-share-v0.1.10) |
-| [LocalSend](extensions/localsend) | 局域网多文件收发与传输进度 | 本地开发版 |
+| [华为分享](extensions/huawei-share) | Windows x64 与支持华为分享的手机在局域网内互传文件，显示进度和速率 | [v0.1.11 预览版](https://github.com/noxowin/deskmonitor-plugins/releases/tag/huawei-share-v0.1.11-preview.1) |
+| [LocalSend](extensions/localsend) | 局域网多文件收发与传输进度 | [v0.2.1 预览版](https://github.com/noxowin/deskmonitor-plugins/releases/tag/localsend-v0.2.1-preview.1) |
 | [电脑电源](extensions/device-power) | 显示本机电池电量、充电状态和系统提供的剩余续航 | [0.1.0](https://github.com/noxowin/deskmonitor/releases/download/v0.3.0/device-power.plugin) |
 | [今日进度](extensions/day-progress) | 显示今天已经过去的比例和距离午夜的时间 | [0.1.0](https://github.com/noxowin/deskmonitor/releases/download/v0.3.0/day-progress.plugin) |
 
@@ -29,6 +29,8 @@ dotnet build extensions/huawei-share/plugin.csproj -c Release
 每个插件自己的 `bin/Release/net48/` 目录会生成可直接分发的 `.plugin`。构建脚本和协议类型分别位于 `extensions/Directory.Build.targets` 和 `extensions/contract/`。
 
 ## 版本与许可
+
+[DeskMonitor v0.5.1-preview.3](https://github.com/noxowin/deskmonitor/releases/tag/v0.5.1-preview.3) 支持这两个分享插件的文件右键入口。预览版需手动下载并在模块页导入。预览标签附加的后缀只标记发布渠道。
 
 插件版本以各自的 `manifest.json` 为准。插件独立发布时使用 `<插件名>-v<版本>` 标签，例如 `peripheral-battery-v0.2.1`。同一插件的清单 ID 应在升级时保持稳定。
 
