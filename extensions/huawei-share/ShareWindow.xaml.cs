@@ -524,7 +524,7 @@ namespace HuaweiSharePlugin
             new PanelSetting
             {
                 Title = "设备发现与接收", Description = ConnectionStatus.Text, Locked = !ConnectButton.IsEnabled,
-                Actions = new[] { new PanelAction { Id = "toggle-discovery", Label = (string)ConnectButton.Content } },
+                Actions = new[] { new PanelAction { Id = "toggle-discovery", Label = (string)ConnectButton.Content, Shortcut = true } },
             },
             new PanelSetting
             {
@@ -532,7 +532,7 @@ namespace HuaweiSharePlugin
                 Actions = new[]
                 {
                     new PanelAction { Id = "choose-receive-folder", Label = "更改位置…" },
-                    new PanelAction { Id = "open-receive-folder", Label = "打开文件夹" },
+                    new PanelAction { Id = "open-receive-folder", Label = "打开接收文件夹", Shortcut = true },
                 },
             },
         };

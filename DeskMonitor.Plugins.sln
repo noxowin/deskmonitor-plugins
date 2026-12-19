@@ -8,6 +8,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DevicePower", "extensions\d
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DayProgress", "extensions\day-progress\plugin.csproj", "{26BDB535-287E-49DC-9B23-5BE0B954438A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LocalSend", "extensions\localsend\plugin.csproj", "{A6A977B9-6C56-42B3-8468-C78D7436C79A}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "HuaweiShare", "extensions\huawei-share\plugin.csproj", "{3ED0372D-B0DD-4C1F-9281-2576EB0CB669}"
 EndProject
 Global
@@ -29,8 +31,12 @@ Global
 		{26BDB535-287E-49DC-9B23-5BE0B954438A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{26BDB535-287E-49DC-9B23-5BE0B954438A}.Release|Any CPU.Build.0 = Release|Any CPU
 		{3ED0372D-B0DD-4C1F-9281-2576EB0CB669}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A6A977B9-6C56-42B3-8468-C78D7436C79A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{3ED0372D-B0DD-4C1F-9281-2576EB0CB669}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A6A977B9-6C56-42B3-8468-C78D7436C79A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3ED0372D-B0DD-4C1F-9281-2576EB0CB669}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A6A977B9-6C56-42B3-8468-C78D7436C79A}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3ED0372D-B0DD-4C1F-9281-2576EB0CB669}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A6A977B9-6C56-42B3-8468-C78D7436C79A}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

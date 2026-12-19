@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | [外设电量](extensions/peripheral-battery) | 显示蓝牙和受支持的 2.4 GHz 外设电量，内置 BatteryHub 采集引擎 | [最新发布](https://github.com/noxowin/deskmonitor-plugins/releases?q=peripheral-battery) |
 | [华为分享](extensions/huawei-share) | Windows x64 与支持华为分享的手机在局域网内互传文件，显示进度和速率 | [v0.1.10](https://github.com/noxowin/deskmonitor-plugins/releases/tag/huawei-share-v0.1.10) |
+| [LocalSend](extensions/localsend) | 局域网多文件收发与传输进度 | 本地开发版 |
 | [电脑电源](extensions/device-power) | 显示本机电池电量、充电状态和系统提供的剩余续航 | [0.1.0](https://github.com/noxowin/deskmonitor/releases/download/v0.3.0/device-power.plugin) |
 | [今日进度](extensions/day-progress) | 显示今天已经过去的比例和距离午夜的时间 | [0.1.0](https://github.com/noxowin/deskmonitor/releases/download/v0.3.0/day-progress.plugin) |
 

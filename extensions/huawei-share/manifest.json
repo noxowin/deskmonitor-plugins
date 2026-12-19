@@ -2,11 +2,12 @@
   "apiVersion": 1,
   "id": "monitor.huawei-share",
   "name": "华为分享",
-  "version": "0.1.10",
+  "version": "0.1.11",
   "description": "在同一局域网内通过手机自带的华为分享选择设备、确认收发多文件并查看进度和速率。内置 Windows x64 传输组件。",
   "intervalSeconds": 300,
   "openLabel": "设置",
   "liveStatus": true,
   "devicePanel": true,
+  "fileShare": true,
   "panelSettings": true
 }

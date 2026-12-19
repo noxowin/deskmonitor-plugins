@@ -1,0 +1,13 @@
+{
+  "apiVersion": 1,
+  "id": "monitor.localsend",
+  "name": "LocalSend",
+  "version": "0.2.1",
+  "description": "通过 LocalSend 在同一局域网发现设备、确认收发多文件并显示进度。",
+  "intervalSeconds": 300,
+  "openLabel": "设置",
+  "liveStatus": true,
+  "devicePanel": true,
+  "fileShare": true,
+  "panelSettings": true
+}

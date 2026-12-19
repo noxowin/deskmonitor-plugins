@@ -28,6 +28,8 @@ namespace MonitorPlugin
         [DataMember(Name = "openLabel")] public string OpenLabel { get; set; }
         [DataMember(Name = "liveStatus", EmitDefaultValue = false)] public bool LiveStatus { get; set; }
         [DataMember(Name = "devicePanel", EmitDefaultValue = false)] public bool DevicePanel { get; set; }
+        // Opt in to host file entry points. A device panel alone may only display devices.
+        [DataMember(Name = "fileShare", EmitDefaultValue = false)] public bool FileShare { get; set; }
         [DataMember(Name = "panelSettings", EmitDefaultValue = false)] public bool PanelSettings { get; set; }
         [DataMember(Name = "multiDisplayItems", EmitDefaultValue = false)] public bool MultiDisplayItems { get; set; }
         [DataMember(Name = "batteryPanel", EmitDefaultValue = false)] public bool BatteryPanel { get; set; }
@@ -119,6 +121,7 @@ namespace MonitorPlugin
         [DataMember(Name = "id")] public string Id { get; set; }
         [DataMember(Name = "label")] public string Label { get; set; }
         [DataMember(Name = "primary", EmitDefaultValue = false)] public bool Primary { get; set; }
+        [DataMember(Name = "shortcut", EmitDefaultValue = false)] public bool Shortcut { get; set; }
         [DataMember(Name = "target", EmitDefaultValue = false)] public string Target { get; set; }
     }
 

@@ -6,7 +6,23 @@
 
 将示例复制为新目录，修改 `manifest.json`，然后执行 `dotnet build extensions/<插件目录>/plugin.csproj -c Release`。共享 MSBuild 目标会自动生成可直接上传的 `bin/Release/net48/<插件目录>.plugin`。
 
-单文件布局为 Windows EXE 字节、UTF-8 清单、四字节小端清单长度、ASCII 标记 `DeskMonitorPlugin1`。宿主读取末尾的清单后再按需启动该程序。插件发布时可使用任意文件名，显示名称、排序和停用状态以清单内的 ID 为准。同一个 ID 同时存在多个文件时，宿主优先选择单文件插件，再按版本选择。
+单文件布局为 Windows EXE 字节、UTF-8 清单、四字节小端清单长度、ASCII 标记 `DeskMonitorPlugin1`。宿主读取末尾的清单后再按需启动该程序。插件发布时可使用任意文件名，显示名称来自清单，排序和启停状态按清单 ID 保存。
+
+### 宿主入口和官方仓库
+
+托盘和状态栏右键入口按插件 ID 保存。`devicePanel` 插件可选择启动发现和仅活动时显示。接收请求、传输会显示图标，传输结束或出错后短暂保留。
+
+文件右键分享需要当前插件声明 `fileShare: true`，并由用户开启「文件右键分享」。多款插件符合条件时先选择插件。文件路径仅预填到宿主面板，用户选定可发送的设备并点击「发送」后才通过 `send` 交给插件。一次最多接收 4096 个路径、1 MiB 输入，最终请求仍受 64 KiB 面板协议约束，超长需分批。
+
+官方插件发布的 `.plugin` 资产可将 GitHub label 设为 `名称 | 简介`，分别最多 48、200 个字符。不合规或缺失时回退到内置资料或标识。连接失败时保留本次会话已读取的列表，首次离线则展示本机插件资料。元数据只用于展示，下载地址、ID、版本和哈希仍独立验证。
+
+“已移除”只列出目录内可校验的 `.removed-<GUID>` 备份。用户确认恢复时重新核对目录和文件，保留当前选中的版本。没有可选版本时恢复后默认停用。清理需要再次确认，使用系统回收站，含额外内容的旧目录不自动清理。
+
+### 多份文件与版本选择
+
+同一个 ID 只分配一个模块。默认按数字版本选最高兼容版本，同版本优先单文件，再按路径排序。用户可以指定一份文件，也可以恢复自动选择。指定文件缺失、版本变化或不兼容时，会回到自动选择。满足基本格式但缺少所需宿主版本或功能的文件会在列表中标记为不兼容。损坏的文件和无法解析的 API 版本不会参与选择。
+
+手动导入已有版本会提示用户从现有副本中选择，降级需要确认。官方仓库仅提供高于本机最高兼容版本的更新。更新保留启停状态和设置，替换的原文件备份到 `plugins/.backup-*`。移除将选中的文件或目录移入 `plugins/.removed-*`，这些备份不参与扫描。移除当前文件会回退到剩余的最高兼容版本，移除最后一份时清除该 ID 的插件偏好。直接从资源管理器删除文件会保留偏好。
 
 旧 ZIP 及已解压的 `plugin-<id>/` 安装仍可使用。
 
@@ -23,13 +39,14 @@
 
 - `id` 是稳定的小写点分 ID，使用字母、数字和连字符，总长最多 64 字符。
 - 可选 `minHostVersion` 指定最低宿主数字版本，如 `"0.4.2"`。预览版按数字部分比较。
-- 可选 `requiredCapabilities` 为必需功能名称数组，如 `["liveStatus", "panelSettings"]`。当前识别 `openLabel`、`iconOnly`、`liveStatus`、`devicePanel`、`panelSettings`、`deviceSymbols`、`multiDisplayItems`、`batteryPanel`。这些声明用于检查兼容性，仍需按下文启用相应功能。
+- 可选 `requiredCapabilities` 为必需功能名称数组，如 `["liveStatus", "panelSettings"]`。当前识别 `openLabel`、`iconOnly`、`liveStatus`、`devicePanel`、`fileShare`、`panelSettings`、`deviceSymbols`、`multiDisplayItems`、`batteryPanel`。这些声明用于检查兼容性，仍需按下文启用相应功能。
 - 自 0.4.2 正式版起，宿主在导入、更新和扫描时检查上述两项。无法满足时拒绝安装或跳过加载，已安装的兼容版本可继续使用。早期宿主会忽略新字段，插件仍需为早期宿主保留基本读数或单独说明使用要求。
 - `intervalSeconds` 的范围为 5 至 3600 秒。宿主按此间隔调度，插件每次采集完成后退出。
 - 可选 `inputFileName` 指定由用户选择的文件名，`inputFileLabel` 指定设置页标签。宿主将所选绝对路径传给环境变量 `MONITOR_PLUGIN_INPUT_FILE`，也可能省略该变量。
 - 可选 `openLabel` 指定插件窗口入口的按钮文字，最多 60 字符。支持此字段的宿主在已启用插件的设置页和详情页显示入口。
 - 可选 `liveStatus` 允许宿主读取插件发布的实时状态，适用于打开了交互窗口的插件。
 - 可选 `devicePanel` 为任务栏详情启用设备选择面板，同时使用 `liveStatus`、`openLabel` 和下面的交互约定。
+- 可选 `fileShare` 默认为 `false`。实现 `send` 的插件可同时声明 `"fileShare": true, "devicePanel": true, "liveStatus": true`，提供资源管理器分享选项和托盘、状态栏菜单的「发送文件」。仅有设备面板、`canSend` 或历史偏好均不会开启这些入口。
 - 可选 `panelSettings` 为已安装插件的详情显示插件提供的设置卡片。`devicePanel` 和 `panelSettings` 均要求 `liveStatus: true`，并需要能匹配实时读数的 `iconOnly` 项。
 - 清单最大 16 KiB，程序最大 100 MiB。可使用任何能产出独立 Windows EXE 的语言。
 - 可选 `multiDisplayItems` 启用[独立显示项](#独立显示项)，可选 `batteryPanel` 启用[电量面板](#电量面板)。两者互相独立。
@@ -125,19 +142,23 @@
 
 ## 设备面板
 
-用户首次点击设备面板时，宿主以普通桌面用户身份启动插件的 `--panel <宿主进程 ID>` 模式。插件在后台发现设备并通过实时读数的 `panel` 发布设备与按钮。宿主的设置按钮仍使用 `--open`，可由插件转交给现有会话。
+用户首次点击设备面板时，宿主以普通桌面用户身份启动插件的 `--panel <面板托管进程 ID>` 模式。插件在后台发现设备并通过实时读数的 `panel` 发布设备与按钮。宿主的设置按钮仍使用 `--open`，可由插件转交给现有会话。
+
+设备面板和内嵌设置共用同一个托管进程。插件应监视传入的进程 ID，在托管进程退出时停止后台工作、释放文件并退出。停用、移除、更换插件或退出 DeskMonitor 都会结束托管。单实例插件转发请求时应同时转发最新的托管进程 ID。
 
 - `devices` 的每条记录提供 `id`、`name`、`kind`（`phone`、`tablet` 或 `computer`）、可选描述 `detail` 和是否可以发送的 `canSend`。
 - 可选的 `symbols` 对象按 `phone`、`tablet`、`computer` 提供设备头像的单色图标路径。`computer` 也用于雷达中心。路径沿用前述 `symbol` 的坐标和命令限制，缺少可用路径时按设备类型显示默认图标。
 - `actions` 提供 `id`、`label`、可选 `primary` 和对应操作目标 `target`。涉及传输确认或取消时，用 `target` 标识当前请求，防止过期操作影响后续传输。
 - `discovering` 控制雷达探索动效。雷达中的位置用于摆放设备，当前设备以同一局域网内的发现结果为准。
 
-交互进程可在本地用户命名管道上接收 `PanelChannel` 请求。选好文件后点击设备头像，或点击「发送」，宿主发送 `send`、设备 ID 和文件路径。面板按钮发送对应的操作 ID 和目标。插件负责再次检查设备和请求状态。
+交互进程可在本地用户命名管道上接收 `PanelChannel` 请求。旧版插件仍可通过设备的 `canSend: true` 提供面板内手动选文件发送。面板内选好文件后点击设备头像，或点击「发送」，宿主发送 `send`、设备 ID 和文件路径。面板按钮发送对应的操作 ID 和目标。插件负责再次检查设备和请求状态。
 
-启用 `panelSettings` 后，宿主按需用 `--configure <宿主进程 ID>` 启动插件读取设置。
+启用 `panelSettings` 后，宿主按需用 `--configure <面板托管进程 ID>` 启动插件读取设置。
 插件应保持窗口隐藏，仅通过 `panel.settings` 发布卡片并监听命名管道。
 卡片提供 `title` 和可选 `description`、`locked`，以及 `choices` 或 `actions`。
 选择项用 `id`、`label` 描述，卡片的 `selected` 表示当前项。修改选项时，卡片 ID 作为 `action`，所选项 ID 作为 `device`。
 按钮使用现有面板操作格式。设置操作可带 `ownerWindow`，供插件将文件夹选择器等对话框关联到宿主窗口。
+
+可在 `panel.settings[].actions[]` 中为适合快捷执行的按钮声明 `shortcut: true`，例如 `{"id":"refresh","label":"刷新设备","shortcut":true}`。托盘和状态栏菜单仅展示当前会话未锁定卡片中的显式快捷操作。点击时宿主再次匹配操作 ID、名称与目标，转发操作和目标，不附带文件。插件可随时撤回操作或锁定卡片。
 
 插件项目位于 `extensions/`，C# 项目共用 `extensions/contract/PluginContract.cs`。
